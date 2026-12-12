@@ -5,12 +5,17 @@ Command line arguments parsing.
 import argparse
 import pathlib
 from dataclasses import dataclass
-from typing import Optional
+from typing import Optional, Sequence
 
 
 @dataclass
 class CommandLineArguments:
-    """Parsed command line arguments."""
+    """Mutable value container for parsed CLI arguments.
+
+    Stores ``bitmap``, ``encode``, ``decode``, and ``erase`` values without
+    performing CLI parsing or filesystem I/O (handled by ``parse_args`` and
+    ``path_factory``).
+    """
 
     bitmap: pathlib.Path
     encode: Optional[pathlib.Path]
@@ -18,8 +23,8 @@ class CommandLineArguments:
     erase: bool
 
 
-def parse_args() -> CommandLineArguments:
-    """Parse command line arguments."""
+def parse_args(argv: Optional[Sequence[str]] = None) -> CommandLineArguments:
+    """Parse command line arguments (defaults to sys.argv[1:] when argv is None)."""
 
     parser = argparse.ArgumentParser()
     parser.add_argument("bitmap", type=path_factory)
@@ -29,7 +34,7 @@ def parse_args() -> CommandLineArguments:
     modes.add_argument("--decode", "-d", action="store_true")
     modes.add_argument("--erase", "-x", action="store_true")
 
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     if not any([args.encode, args.decode, args.erase]):
         parser.error("Mode required: --encode file | --decode | --erase")
