@@ -1,0 +1,38 @@
+R32-T006 Execution Evidence
+===========================
+
+Environment & Versions:
+Python: 3.14.5 | Git: 2.54.0 (Apple Git-157) | Ruff: 0.14.1 (optional lint tooling)
+Branch: R32-T006 | Baseline commit: afd5d9fd0f849eda31153827b2ee9b5dfea3b8a6
+
+Reproducible Commands:
+python3 work/R32-T006/check.py
+python3 -m unittest discover -s python-namespace -p "test_legb_1.py" -v
+ruff check python-namespace/legb_1.py python-namespace/test_legb_1.py work/R32-T006/check.py
+ruff format --check python-namespace/legb_1.py python-namespace/test_legb_1.py work/R32-T006/check.py
+python3 .github/workflows/dircheck.py
+
+Baseline (unchanged legb_1.py): Ran 5 tests in 0.001s (OK)
+Final (renamed inner -> print_resolved_x): Ran 5 tests in 0.001s (OK, passed=5, skipped=0)
+
+Expected vs Observed:
+- Module import: expected_stdout='global\n' | observed='global\n' | PASS
+- Smallest (x=''): expected_stdout='\n', return=None | observed=('\n', None) | PASS
+- Ordinary (x='global'): expected_stdout='global\n', return=None | observed=('global\n', None) | PASS
+- Dynamic lookup (x='ordinary'): expected_stdout='ordinary\n', return=None | observed=('ordinary\n', None) | PASS
+- Repeated calls (2x): expected_stdout='global\nglobal\n', returns=(None, None) | observed=('global\nglobal\n', None, None) | PASS
+
+Mutation Experiments (isolated temporary copies, all exit code 1):
+- 1_hardcoded_global: exit=1
+- 2_missing_print: exit=1
+- 3_duplicate_print: exit=1
+- 4_wrong_return: exit=1
+- 5_mutate_global_x: exit=1
+- 6_no_module_call: exit=1
+- 7_missing_tests: exit=1
+- 8_zero_tests: exit=1
+- 9_skipped_mandatory: exit=1
+- 10_mutate_non_global_x: exit=1 (if x != 'global': x = 'mutated' caught inside patch context)
+
+Ruff check & format --check: exit code 0
+Inherited dircheck.py: exit code 0 (reports pre-existing work/ folder notice)

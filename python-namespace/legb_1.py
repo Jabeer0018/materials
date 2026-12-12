@@ -2,10 +2,10 @@ x = "global"
 
 
 def outer():
-    def inner():
+    def print_resolved_x():
         print(x)
 
-    inner()
+    print_resolved_x()
 
 
 outer()
