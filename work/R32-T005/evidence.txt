@@ -1,0 +1,40 @@
+R32-T005 Execution Evidence
+===========================
+
+Environment & Versions:
+Python: 3.14.5 | Git: 2.54.0 (Apple Git-157) | Ruff: 0.14.1 (optional lint tooling)
+Branch: R32-T005 | Baseline commit: afd5d9fd0f849eda31153827b2ee9b5dfea3b8a6
+
+Reproducible Commands:
+python3 work/R32-T005/check.py
+python3 -m unittest discover -s python-bitwise-operators/src/stegano -p "test_cli.py" -v
+ruff check python-bitwise-operators/src/stegano/cli.py python-bitwise-operators/src/stegano/test_cli.py work/R32-T005/check.py
+ruff format --check python-bitwise-operators/src/stegano/cli.py python-bitwise-operators/src/stegano/test_cli.py work/R32-T005/check.py
+python3 .github/workflows/dircheck.py
+
+Final Test Run (python3 work/R32-T005/check.py):
+Ran 7 tests in 0.005s | OK | PASS: Executed 7 unittest method(s) (passed=7, skipped=0).
+
+Expected vs Observed:
+- ['image.bmp', '-d']: expected=(bitmap=tmp/image.bmp, encode=None, decode=True, erase=False) | observed=MATCH
+- ['image.bmp', '-e', 'message.txt']: expected=(bitmap=tmp/image.bmp, encode=tmp/message.txt, decode=False, erase=False) | observed=MATCH
+- ['image.bmp', '-x']: expected=(bitmap=tmp/image.bmp, encode=None, decode=False, erase=True) | observed=MATCH
+- Explicit argv with conflicting sys.argv: parse_args(explicit_argv) returned encode=tmp/message.txt, parse_args() returned decode=True, explicit_argv unchanged | MATCH
+- Repeatability & mutation isolation: r1 is not r2, r2 is not r3, mutating r1.decode=False left r2.decode=True | PASS
+- Invalid inputs (missing mode -> SystemExit(2), conflict -> SystemExit(2), missing file/dir -> ArgumentTypeError) | PASS
+
+Failure-Propagation (isolated temporary copies, all exit code 1):
+- 1_wrong_output: exit=1
+- 2_shared_state: exit=1
+- 3_broken_fs_validation: exit=1
+- 4_missing_tests: exit=1
+- 5_zero_tests: exit=1
+- 6_skipped_mandatory: exit=1
+- 7_ignore_explicit_argv: exit=1
+- 8_wrong_parent_dir: exit=1
+- 9_mutate_actual_argv: exit=1
+- 10_skip_erase_test: exit=1
+- 11_skip_explicit_argv_test: exit=1
+
+Ruff check & format --check: exit code 0
+Inherited dircheck.py: exit code 0 (reports pre-existing work/ folder notice)
