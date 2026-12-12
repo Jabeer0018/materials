@@ -15,6 +15,24 @@
 
 > **Note on `work/` Scope**: `work/R32-T002/` contains course-specific documentation, execution evidence, and the check runner. It must **not** be included in any later contribution to the original upstream `realpython/materials` repository.
 
+## Environment Setup and Dependency Installation
+
+`positron-ide/pyproject.toml` pins the supported Python version and dependencies (`requires-python = ">=3.14,<3.15"`, `pandas==3.0.5`, `matplotlib==3.11.2`, `nbformat==5.11.1`). Only `pandas` and `matplotlib` are imported at runtime by `analyze_sales.py` and `test_analyze_sales.py`.
+
+From a fresh environment at the repository root:
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install pandas==3.0.5 matplotlib==3.11.2
+python3 work/R32-T002/check.py
+```
+
+Ensure `pip install` and `python3 work/R32-T002/check.py` use the same Python interpreter/virtual environment. If `pandas` or `matplotlib` is missing, `check.py` prints a diagnostic with the exact install command to `stderr` and exits with code `1`.
+
+- **Runtime dependencies (required)**: `pandas==3.0.5`, `matplotlib==3.11.2`
+- **Other manifest / optional dev tools (not required to run `check.py`)**: `nbformat==5.11.1` (listed in `positron-ide/pyproject.toml` for notebooks) and `ruff==0.14.1` (root `requirements.txt` for linting/formatting)
+
 ## Original Source Behaviour
 
 `positron-ide/src/analyze_sales.py` is a top-level cell-delimited (`# %%`) analysis and plotting script (40 lines originally, 59 lines after adding the contract docstring):
@@ -34,7 +52,7 @@
 
 | Input Dimension | Valid Interior | Smallest Supported Boundary | Adjacent Value | Explicitly Unsupported / Unspecified | Source-Line Evidence | Expected Observable Outcome |
 | --- | --- | --- | --- | --- | --- | --- |
-| Usable sales records | `>= 2` rows (e.g., 4 rows; Supported) | `1` complete row (Supported) | `2` rows (Supported) | `0` rows (Unsupported; unspecified by script: `pandas` 3.0.5 / `matplotlib` 3.11.2 raises `TypeError: no numeric data to plot` at line 55) | Lines 7–10, 28–31, 55 | `orders >= 1` for supported `>= 1` rows; empty `(0, 0)` pivot fails in plotting dependency |
+| Usable sales records | `>= 2` rows (e.g., 4 rows; Supported) | `1` complete row (Supported) | `2` rows (Supported) | `0` rows (Unsupported; unspecified by script: `pandas` 3.0.5 / `matplotlib` 3.11.2 raises `TypeError` at line 55) | Lines 7–10, 28–31, 55 | `orders >= 1` for supported `>= 1` rows; empty `(0, 0)` pivot fails in plotting dependency |
 | Required CSV columns | All 7 required columns (Supported; extra columns ignored) | Exact 7 required columns (Supported) | N/A | Missing required column (Unsupported; unspecified by script: `pandas` propagates `KeyError` at line 34 for missing `sale_price` or `ValueError` at line 30 for missing `order_date`) | Lines 7–10, 30, 34 | Supported inputs succeed; missing columns propagate incidental `pandas` exceptions |
 | `product_category` groups | `>= 2` categories (e.g., `Clothing`, `Electronics`) | `1` category (`Electronics`) | `2` categories | `NaN` category dropped by `groupby(..., dropna=True)` | Lines 38–44, 50 | `chart_data` has 1 row for 1 category; sorted index rows for multiple |
 | `order_type` groups | `>= 2` order types (`Retail`, `Wholesale`) | `1` order type (`Retail`) | `2` order types | `NaN` order type omitted by `value_counts` and `groupby` | Lines 35, 38–44, 51 | `chart_data` has 1 column for 1 type; 2 columns for 2 types |
@@ -52,7 +70,7 @@
 | Ordinary 4-record & sparse pivot | `(Electronics, Retail, 100)`, `(Electronics, Retail, 300)`, `(Electronics, Wholesale, 200)`, `(Clothing, Retail, 80)` | `Clothing/Retail`: `orders=1, median=80.0`; `Electronics/Retail`: `orders=2, median=200.0`; `Electronics/Wholesale`: `orders=1, median=200.0`; `Retail=3`, `Wholesale=1`; `chart_data.loc["Clothing", "Wholesale"]` is `NaN` |
 | Non-mutation check | 2-row copy-checked `sales` DataFrame | `sales_df` equals its pre-execution deep copy (`assert_frame_equal`) |
 | Real CSV path & `parse_dates` | 1-row CSV written to `tmp_path / "data/sales_clean.csv"` with patched `Path.cwd` | `sales["order_date"]` has datetime64 dtype; `chart_data.loc["Electronics", "Retail"] == 100.0` |
-| Zero-row empty DataFrame | 0-row DataFrame with all 7 required columns and proper dtypes | Raises `TypeError: no numeric data to plot` at line 55 (characterized as incidental dependency behaviour, not an application contract) |
+| Zero-row empty DataFrame | 0-row DataFrame with all 7 required columns and proper dtypes | Raises `TypeError` during plotting at line 55 (observed dependency behaviour, not an application-level guarantee; exact message not asserted) |
 | Missing column boundary | 1-row DataFrame missing `"sale_price"` | Raises `KeyError` at line 34 (characterized as incidental `pandas` behaviour, not an application contract) |
 
 ## Testing Strategy and External I/O Isolation
@@ -72,7 +90,7 @@
 ## Exact Commands and Actual Test Outcomes
 
 - **Baseline run (before docstring edit, commit `e95c6b40`)**:
-  - `/tmp/r32_t002_venv/bin/python -m unittest -v positron-ide/src/test_analyze_sales.py` → `Ran 7 tests in 0.235s` (`OK`, `exit_code=0`)
+  - Historical baseline (original line numbers before 19-line docstring: `read_csv` lines 9–12, `describe`/`value_counts` lines 15–16, `groupby` lines 19–25, `pivot` lines 30–34, `plot.bar` line 36): `Ran 7 tests in 0.235s` (`OK`, `exit_code=0`)
 - **Post-edit direct `unittest`**:
   - `python3 -m unittest -v positron-ide/src/test_analyze_sales.py` (with activated isolated venv) → `Ran 8 tests` (`OK`, `exit_code=0`)
 - **Required check runner**:
@@ -92,5 +110,5 @@ Verified in isolated `/tmp` copies without modifying tracked production code:
 
 - **Empty input & malformed types**: Empty CSV (`0` rows) or non-numeric `sale_price` are outside the supported contract and fail in `pandas`/`matplotlib` without custom error wrapping.
 - **Inherited `dircheck.py` conflict**: `.github/workflows/dircheck.py` flags `work/` (`EXIT_CODE=1`) because `"work"` is 4 characters long (regex requires `5+`) and has no `work/README.md`. Retained unmodified per rules; `positron-ide/` passes `dircheck.py`.
-- **Environment dependency**: Running `positron-ide/src/analyze_sales.py` and its tests requires `pandas==3.0.5` and `matplotlib==3.11.2` (installed in `/tmp/r32_t002_venv` outside the repository).
+- **Environment dependency**: Running `positron-ide/src/analyze_sales.py` and its tests requires `pandas==3.0.5` and `matplotlib==3.11.2` installed in the same environment as `python3 work/R32-T002/check.py` (verified in a clean temporary venv).
 - **Scope boundary**: Passing tests verify only the tested boundary fixtures and do not prove the absence of all possible defects.

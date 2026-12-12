@@ -291,9 +291,9 @@ class TestAnalyzeSalesBoundaries(unittest.TestCase):
         Source preconditions (positron-ide/src/analyze_sales.py):
         - Lines 7-10: Supported contract requires at least 1 complete row.
         - Line 55: `chart_data.plot.bar(...)` on an empty (0, 0) pivot
-          raises `TypeError: no numeric data to plot` under pandas 3.0.5 /
-          matplotlib 3.11.2. This is incidental dependency behaviour, not
-          a custom application-level validation contract.
+          raises `TypeError` under pandas 3.0.5 / matplotlib 3.11.2. This
+          is observed dependency behaviour, not an application-level
+          guarantee.
         """
         empty_df = pd.DataFrame(
             {
@@ -307,8 +307,19 @@ class TestAnalyzeSalesBoundaries(unittest.TestCase):
             }
         )
 
-        with self.assertRaisesRegex(TypeError, "no numeric data to plot"):
+        try:
             run_analyze_sales_with_df(empty_df)
+        except TypeError as exc:
+            tb = exc.__traceback__
+            script_frames = []
+            while tb is not None:
+                frame_path = Path(tb.tb_frame.f_code.co_filename).resolve()
+                if frame_path == SCRIPT_PATH:
+                    script_frames.append(tb.tb_lineno)
+                tb = tb.tb_next
+            self.assertIn(55, script_frames)
+        else:
+            self.fail("Expected TypeError during plotting on 0-row input")
 
     def test_missing_required_column_raises_key_error(self):
         """Characterize missing required column ('sale_price') raising KeyError.

@@ -1,10 +1,11 @@
 """Focused boundary-case check runner for task R32-T002.
 
 Executes only positron-ide/src/test_analyze_sales.py using unittest and
-propagates assertion failures, errors, missing/zero discovered tests,
-or all-skipped execution via a nonzero exit code.
+propagates missing dependencies, assertion failures, errors, missing/zero
+discovered tests, or all-skipped execution via a nonzero exit code.
 """
 
+import importlib
 from pathlib import Path
 import sys
 import unittest
@@ -12,10 +13,33 @@ import unittest
 REPO_ROOT = Path(__file__).resolve().parents[2]
 TEST_DIR = REPO_ROOT / "positron-ide" / "src"
 TEST_FILE = TEST_DIR / "test_analyze_sales.py"
+REQUIRED_DEPENDENCIES = ("pandas", "matplotlib")
+INSTALL_COMMAND = "python3 -m pip install pandas==3.0.5 matplotlib==3.11.2"
+
+
+def check_dependencies() -> bool:
+    """Verify required runtime dependencies can be imported."""
+    for package in REQUIRED_DEPENDENCIES:
+        try:
+            importlib.import_module(package)
+        except (ImportError, ModuleNotFoundError) as exc:
+            print(
+                f"ERROR: Missing required dependency '{package}': {exc}\n"
+                f"Install pinned dependencies with:\n"
+                f"  {INSTALL_COMMAND}\n"
+                f"Ensure installation and execution use the same Python "
+                f"environment (current interpreter: {sys.executable}).",
+                file=sys.stderr,
+            )
+            return False
+    return True
 
 
 def main() -> int:
     """Discover and execute focused R32-T002 boundary regression tests."""
+    if not check_dependencies():
+        return 1
+
     if not TEST_FILE.is_file():
         print(
             f"ERROR: Zero regression tests discovered; missing {TEST_FILE}.",
