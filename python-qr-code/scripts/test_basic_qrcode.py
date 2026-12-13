@@ -1,9 +1,9 @@
 """Independent tests for python-qr-code/scripts/basic_qrcode.py.
 
 Source-line preconditions (python-qr-code/scripts/basic_qrcode.py):
-- Line 1 (post-docstring line 17): ``import segno``
-- Line 3 (post-docstring line 19): ``qrcode = segno.make_qr("Hello, World")``
-- Line 4 (post-docstring line 20): ``qrcode.save("basic_qrcode.png")``
+- Line 1 (post-docstring line 19): ``import segno``
+- Line 3 (post-docstring line 21): ``qrcode = segno.make_qr("Hello, World")``
+- Line 4 (post-docstring line 22): ``qrcode.save("basic_qrcode.png")``
 """
 
 from __future__ import annotations

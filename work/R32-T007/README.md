@@ -4,10 +4,10 @@
 
 ## Contract & Source-Line References
 
-- Original lines 1, 3, 4 (post-docstring lines 17, 19, 20):
-  - Line 17: `import segno`
-  - Line 19: `qrcode = segno.make_qr("Hello, World")`
-  - Line 20: `qrcode.save("basic_qrcode.png")`
+- Original lines 1, 3, 4 (post-docstring lines 19, 21, 22):
+  - Line 19: `import segno`
+  - Line 21: `qrcode = segno.make_qr("Hello, World")`
+  - Line 22: `qrcode.save("basic_qrcode.png")`
 - Top-level script with no public function parameters; writes `basic_qrcode.png` to the current working directory.
 
 ## Independent QR Calculations & Decisive State Transition
@@ -21,7 +21,7 @@
 ```sh
 python3 -m venv $HOME/.venvs/r32_t007
 source $HOME/.venvs/r32_t007/bin/activate
-python -m pip install segno==1.6.6
+python3 -m pip install -r work/R32-T007/requirements.txt
 # Optional lint/format tooling:
 python -m pip install ruff==0.14.1
 python3 work/R32-T007/check.py

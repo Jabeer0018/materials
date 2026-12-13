@@ -1,5 +1,7 @@
 """Generate a basic QR code PNG for ``"Hello, World"`` using ``segno``.
 
+The decisive transition is from input text to a QR matrix, which is then serialized into PNG bytes.
+
 Worked example (Version 1, 21x21 matrix, 4-module quiet zone -> 29x29 at scale 1):
 
     >>> import io, struct, segno

@@ -44,7 +44,7 @@ def main() -> int:
             "Install it in your virtual environment:\n"
             "  python3 -m venv $HOME/.venvs/r32_t007\n"
             "  source $HOME/.venvs/r32_t007/bin/activate\n"
-            "  python -m pip install segno==1.6.6",
+            "  python3 -m pip install -r work/R32-T007/requirements.txt",
             file=sys.stderr,
         )
         return 1
