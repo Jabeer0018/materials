@@ -1,0 +1,34 @@
+R32-T008 Execution Evidence
+===========================
+
+Environment & Versions:
+Python: 3.14.5 | Git: 2.54.0 (Apple Git-157) | Ruff: 0.14.1 (optional lint tooling)
+Branch: R32-T008 | Baseline commit: 52bc926e414c91244ba74da33ba9729b5a859c7c
+
+Reproducible Commands:
+python3 work/R32-T008/check.py
+python3 -m unittest discover -s arcade-platformer/arcade_platformer -p "test_init.py" -v
+ruff check arcade-platformer/arcade_platformer/__init__.py arcade-platformer/arcade_platformer/test_init.py work/R32-T008/check.py
+ruff format --check arcade-platformer/arcade_platformer/__init__.py arcade-platformer/arcade_platformer/test_init.py work/R32-T008/check.py
+python3 .github/workflows/dircheck.py
+
+Baseline (unchanged __init__.py): Ran 3 tests in 0.001s (OK)
+Final (with docstring in __init__.py): Ran 3 tests in 0.001s (OK, passed=3, skipped=0)
+
+Expected vs Observed:
+- Smallest/Ordinary __version__: expected=('0.1.0', str) | observed=('0.1.0', str) | PASS
+- Absent-result getattr(mod, 'nonexistent_attribute', None): expected=None | observed=None | PASS
+- Direct missing attr access: expected=AttributeError | observed=AttributeError | PASS
+- Recovery after absent/error: expected=__version__=='0.1.0', namespace unchanged | observed=MATCH | PASS
+- Fresh module isolation: mod1 is not mod2, mutating mod1.__version__ leaves mod2.__version__=='0.1.0' | PASS
+
+Mutation Experiments (isolated temporary copies, all exit code 1):
+- 1_wrong_version: exit=1
+- 2_missing_version: exit=1
+- 3_unexpected_attr: exit=1
+- 4_missing_tests: exit=1
+- 5_zero_tests: exit=1
+- 6_skipped_absent_recovery: exit=1
+
+Ruff check & format --check: exit code 0
+Inherited dircheck.py: exit code 0 (reports pre-existing work/ folder notice)
