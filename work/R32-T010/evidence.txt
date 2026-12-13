@@ -1,0 +1,36 @@
+R32-T010 Execution Evidence
+===========================
+
+Environment & Versions:
+Python: 3.14.5 | Git: 2.54.0 (Apple Git-157) | Ruff: 0.14.1 (optional lint tooling)
+Branch: R32-T010 | Baseline commit: 52bc926e414c91244ba74da33ba9729b5a859c7c
+
+Reproducible Commands:
+python3 work/R32-T010/check.py
+python3 -m unittest discover -s python-dict-attribute -p "test_demo.py" -v
+ruff check python-dict-attribute/demo.py python-dict-attribute/test_demo.py work/R32-T010/check.py
+ruff format --check python-dict-attribute/demo.py python-dict-attribute/test_demo.py work/R32-T010/check.py
+python3 .github/workflows/dircheck.py
+
+Baseline (unchanged demo.py): Ran 6 tests in 0.001s (OK)
+Final (with DemoClass docstring): Ran 6 tests in 0.001s (OK, passed=6, skipped=0)
+
+Original vs Mutant (test_ordinary_method_return_and_state_preservation):
+- Reproducible command (fresh TemporaryDirectory):
+  python3 -c "import shutil,subprocess,tempfile; from pathlib import Path; tp=Path(tempfile.mkdtemp()); (tp/'python-dict-attribute').mkdir(); (tp/'work/R32-T010').mkdir(parents=True); shutil.copy('work/R32-T010/check.py', tp/'work/R32-T010/check.py'); shutil.copy('python-dict-attribute/test_demo.py', tp/'python-dict-attribute/test_demo.py'); (tp/'python-dict-attribute/demo.py').write_text(Path('python-dict-attribute/demo.py').read_text().replace('return \"This is a method\"', 'return self.instance_attr')); raise SystemExit(subprocess.run(['python3', str(tp/'work/R32-T010/check.py')], cwd=tp).returncode)"
+- Diff: - return "This is a method" / + return self.instance_attr
+- Original: DemoClass().method() == 'This is a method' (exit 0)
+- Mutant: FAIL: test_ordinary_method_return_and_state_preservation -> AssertionError: 'This is an instance attribute' != 'This is a method' (exit 1)
+
+Failure-Propagation (isolated temporary copies, all exit code 1):
+- 1_method_returns_instance_attr: exit=1
+- 2_wrong_instance_attr: exit=1
+- 3_shared_instance_state: exit=1
+- 4_method_mutates_state: exit=1
+- 5_missing_tests: exit=1
+- 6_zero_tests: exit=1
+- 7_skipped_mandatory: exit=1
+- 8_class_mutation_extra: exit=1 (type(self).extra = 1 caught by vars(DemoClass) snapshot)
+
+Ruff check & format --check: exit code 0
+Inherited dircheck.py: exit code 0 (reports pre-existing work/ folder notice)

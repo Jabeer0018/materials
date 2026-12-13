@@ -1,4 +1,11 @@
 class DemoClass:
+    """Demonstrate class vs instance attributes and a fixed-return method.
+
+    ``class_attr`` and ``method`` live on ``DemoClass.__dict__``, whereas
+    ``instance_attr`` lives on each instance's ``__dict__``. ``method()``
+    always returns ``"This is a method"`` rather than ``self.instance_attr``.
+    """
+
     class_attr = "This is a class attribute"
 
     def __init__(self):
