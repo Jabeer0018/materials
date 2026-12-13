@@ -19,7 +19,7 @@
 ```sh
 python3 -m venv $HOME/.venvs/r32_t009
 source $HOME/.venvs/r32_t009/bin/activate
-python -m pip install numpy==2.5.4
+python3 -m pip install -r work/R32-T009/requirements.txt
 # Optional lint/format tooling:
 python -m pip install ruff==0.14.1
 python3 work/R32-T009/check.py

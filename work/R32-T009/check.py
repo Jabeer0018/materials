@@ -13,6 +13,7 @@ REQUIRED_TESTS = frozenset(
     {
         "test_explicit_int64_fixtures",
         "test_generated_int64_against_builtin_sum",
+        "test_readme_documented_example",
     }
 )
 REQUIRED_SIZES = (10_000, 100_000, 1_000_000)
@@ -98,7 +99,7 @@ def main() -> int:
             "Install pinned dependencies in your virtual environment:\n"
             "  python3 -m venv $HOME/.venvs/r32_t009\n"
             "  source $HOME/.venvs/r32_t009/bin/activate\n"
-            "  python -m pip install numpy==2.5.4",
+            "  python3 -m pip install -r work/R32-T009/requirements.txt",
             file=sys.stderr,
         )
         return 1
