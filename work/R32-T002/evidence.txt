@@ -143,3 +143,28 @@ OK (skipped=8)
 ERROR: All discovered regression tests were skipped.
 Summary: discovered=8, run=8, passed=0, failed=0, errors=0, skipped=8, exit_code=1
 EXIT_CODE=1
+
+
+Revised Clean Temporary Virtualenv Verification (6 valid-input tests):
+Command: python3 -m pip install -r work/R32-T002/requirements.txt && python3 work/R32-T002/check.py
+Exit code: 0
+--- STDOUT ---
+test_csv_file_boundary_with_real_read_csv (test_analyze_sales.TestAnalyzeSalesBoundaries.test_csv_file_boundary_with_real_read_csv)
+Verify real CSV loading via Path.cwd() / 'data/sales_clean.csv'. ... ok
+test_input_dataframe_not_mutated (test_analyze_sales.TestAnalyzeSalesBoundaries.test_input_dataframe_not_mutated)
+Verify analyze_sales.py does not mutate the input sales DataFrame. ... ok
+test_odd_group_size_median_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_odd_group_size_median_boundary)
+Verify 3-record odd group size: median=200.0 != mean=400.0 != sum=1200. ... ok
+test_ordinary_multi_group_and_sparse_pivot_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_ordinary_multi_group_and_sparse_pivot_boundary)
+Verify 4-record multi-group summary, frequencies, and NaN pivot cell. ... ok
+test_smallest_single_record_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_smallest_single_record_boundary)
+Verify 1-record boundary: count=1, median=100, chart shape=(1, 1). ... ok
+test_two_record_adjacent_even_median_boundary (test_analyze_sales.TestAnalyzeSalesBoundaries.test_two_record_adjacent_even_median_boundary)
+Verify 2-record adjacent boundary in one group (even median=200.0). ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.210s
+
+OK
+Summary: discovered=6, run=6, passed=6, failed=0, errors=0, skipped=0, exit_code=0
+--- STDERR ---

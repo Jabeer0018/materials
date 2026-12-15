@@ -14,7 +14,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 TEST_DIR = REPO_ROOT / "positron-ide" / "src"
 TEST_FILE = TEST_DIR / "test_analyze_sales.py"
 REQUIRED_DEPENDENCIES = ("pandas", "matplotlib")
-INSTALL_COMMAND = "python3 -m pip install pandas==3.0.5 matplotlib==3.11.2"
+INSTALL_COMMAND = "python3 -m pip install -r work/R32-T002/requirements.txt"
 
 
 def check_dependencies() -> bool:
@@ -71,7 +71,12 @@ def main() -> int:
     skipped = len(result.skipped)
     executed = run_count - skipped
     passed = max(0, executed - failures - errors)
-    all_passed = run_count > 0 and executed > 0 and result.wasSuccessful()
+    all_passed = (
+        run_count > 0
+        and executed > 0
+        and skipped == 0
+        and result.wasSuccessful()
+    )
     exit_code = 0 if all_passed else 1
 
     if run_count > 0 and executed == 0:

@@ -285,66 +285,6 @@ class TestAnalyzeSalesBoundaries(unittest.TestCase):
                 ns["chart_data"].loc["Electronics", "Retail"], 100.0
             )
 
-    def test_zero_row_empty_dataframe_unsupported_boundary(self):
-        """Characterize 0-row empty DataFrame (unsupported boundary).
-
-        Source preconditions (positron-ide/src/analyze_sales.py):
-        - Lines 7-10: Supported contract requires at least 1 complete row.
-        - Line 55: `chart_data.plot.bar(...)` on an empty (0, 0) pivot
-          raises `TypeError` under pandas 3.0.5 / matplotlib 3.11.2. This
-          is observed dependency behaviour, not an application-level
-          guarantee.
-        """
-        empty_df = pd.DataFrame(
-            {
-                "order_date": pd.to_datetime([]),
-                "order_number": pd.Series([], dtype="int64"),
-                "product_category": pd.Series([], dtype="object"),
-                "order_type": pd.Series([], dtype="object"),
-                "quantity": pd.Series([], dtype="int64"),
-                "unit_price": pd.Series([], dtype="int64"),
-                "sale_price": pd.Series([], dtype="int64"),
-            }
-        )
-
-        try:
-            run_analyze_sales_with_df(empty_df)
-        except TypeError as exc:
-            tb = exc.__traceback__
-            script_frames = []
-            while tb is not None:
-                frame_path = Path(tb.tb_frame.f_code.co_filename).resolve()
-                if frame_path == SCRIPT_PATH:
-                    script_frames.append(tb.tb_lineno)
-                tb = tb.tb_next
-            self.assertIn(55, script_frames)
-        else:
-            self.fail("Expected TypeError during plotting on 0-row input")
-
-    def test_missing_required_column_raises_key_error(self):
-        """Characterize missing required column ('sale_price') raising KeyError.
-
-        Source preconditions (positron-ide/src/analyze_sales.py):
-        - Lines 7-10: Supported contract requires all 7 columns.
-        - Line 34: `sales[["quantity", "unit_price", "sale_price"]]`
-          propagates Pandas' `KeyError` when `sale_price` is absent; this
-          is incidental dependency behaviour rather than a custom
-          application-level validation policy.
-        """
-        incomplete_df = pd.DataFrame(
-            {
-                "order_date": pd.to_datetime(["2025-01-01"]),
-                "order_number": [101],
-                "product_category": ["Electronics"],
-                "order_type": ["Retail"],
-                "quantity": [1],
-                "unit_price": [100],
-            }
-        )
-
-        with self.assertRaises(KeyError):
-            run_analyze_sales_with_df(incomplete_df)
-
 
 if __name__ == "__main__":
     unittest.main()

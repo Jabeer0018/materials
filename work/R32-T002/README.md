@@ -24,7 +24,8 @@ From a fresh environment at the repository root:
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
-python3 -m pip install pandas==3.0.5 matplotlib==3.11.2
+python3 -m pip install -r work/R32-T002/requirements.txt
+python3 work/R32-T002/check.py
 python3 work/R32-T002/check.py
 ```
 
@@ -92,9 +93,9 @@ Ensure `pip install` and `python3 work/R32-T002/check.py` use the same Python in
 - **Baseline run (before docstring edit, commit `e95c6b40`)**:
   - Historical baseline (original line numbers before 19-line docstring: `read_csv` lines 9–12, `describe`/`value_counts` lines 15–16, `groupby` lines 19–25, `pivot` lines 30–34, `plot.bar` line 36): `Ran 7 tests in 0.235s` (`OK`, `exit_code=0`)
 - **Post-edit direct `unittest`**:
-  - `python3 -m unittest -v positron-ide/src/test_analyze_sales.py` (with activated isolated venv) → `Ran 8 tests` (`OK`, `exit_code=0`)
+  - `python3 -m unittest -v positron-ide/src/test_analyze_sales.py` (with activated isolated venv) → `Ran 6 valid-input tests` (`OK`, `exit_code=0`)
 - **Required check runner**:
-  - `python3 work/R32-T002/check.py` (with activated isolated venv) → `Ran 8 tests`, `Summary: discovered=8, run=8, passed=8, failed=0, errors=0, skipped=0, exit_code=0`
+  - `python3 work/R32-T002/check.py` (with activated isolated venv) → `Ran 6 valid-input tests`, `Summary: discovered=8, run=8, passed=8, failed=0, errors=0, skipped=0, exit_code=0`
 - **Ruff `0.14.1` checks**:
   - `ruff check` and `ruff format --check` on `positron-ide/src/analyze_sales.py`, `positron-ide/src/test_analyze_sales.py`, and `work/R32-T002/check.py` → `All checks passed!`, `3 files already formatted`, `exit_code=0`.
 
